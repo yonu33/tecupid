@@ -6,10 +6,13 @@ import {
   FORTUNES,
   drawOmikuji,
   isNewYearEvent,
+  loadTodayOmikuji,
   newYearEventYear,
   omikujiSharePostText,
   omikujiShareUrl,
+  parseSharedOmikuji,
   pickFortune,
+  saveTodayOmikuji,
 } from "./new-year";
 
 describe("isNewYearEvent", () => {
@@ -57,6 +60,11 @@ describe("おみくじの抽選", () => {
       expect(res.luckyAction).toBe(DEPARTMENT_LUCKY_ACTIONS[res.tech.department]);
     }
   });
+  it("すべての運勢にエンジニア運勢項目がある", () => {
+    for (const f of FORTUNES) {
+      expect(f.items.length).toBeGreaterThanOrEqual(3);
+    }
+  });
 });
 
 describe("おみくじのシェア", () => {
@@ -66,7 +74,36 @@ describe("おみくじのシェア", () => {
     );
   });
 
-  it("シェア先 URL はトップページ", () => {
+  it("シェア先 URL に運勢と技術 ID を入れられる", () => {
     expect(omikujiShareUrl("https://tecupid.yonu.work/m/go/")).toBe("https://tecupid.yonu.work/");
+    expect(omikujiShareUrl("https://tecupid.yonu.work/", "daikichi", "rust")).toBe(
+      "https://tecupid.yonu.work/?omikuji=daikichi%2Crust",
+    );
+  });
+
+  it("parseSharedOmikuji は正しい運勢と技術 ID だけを読み取る", () => {
+    const parsed = parseSharedOmikuji("?omikuji=daikichi,rust", TECHNOLOGIES);
+    expect(parsed?.fortune.id).toBe("daikichi");
+    expect(parsed?.tech.id).toBe("rust");
+    expect(parseSharedOmikuji("?omikuji=unknown,rust", TECHNOLOGIES)).toBeNull();
+    expect(parseSharedOmikuji("?omikuji=daikichi,unknown", TECHNOLOGIES)).toBeNull();
+    expect(parseSharedOmikuji("?omikuji=daikichi", TECHNOLOGIES)).toBeNull();
+    expect(parseSharedOmikuji("", TECHNOLOGIES)).toBeNull();
+  });
+});
+
+describe("今日のおみくじ保存", () => {
+  it("同じ JST の日付なら復元でき、別の日付なら null になる", () => {
+    const mem = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+    };
+    const drawn = drawOmikuji(TECHNOLOGIES, { random: () => 0.1 });
+    saveTodayOmikuji(drawn, new Date("2027-01-01T10:00:00+09:00"), storage);
+    const loaded = loadTodayOmikuji(TECHNOLOGIES, new Date("2027-01-01T23:00:00+09:00"), storage);
+    expect(loaded?.fortune.id).toBe(drawn.fortune.id);
+    expect(loaded?.tech.id).toBe(drawn.tech.id);
+    expect(loadTodayOmikuji(TECHNOLOGIES, new Date("2027-01-02T00:00:00+09:00"), storage)).toBeNull();
   });
 });

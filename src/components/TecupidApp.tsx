@@ -4,14 +4,17 @@ import { CARDS, type FeatureCard } from "../data/cards";
 import { DEPARTMENTS } from "../data/departments";
 import { BETA } from "../config";
 import { TECHNOLOGIES, type Technology } from "../data/technologies";
-import { buildDeck, cardsForLevel, followUpCards, optimizeNextCard } from "../lib/deck";
+import { buildDeck, cardsForLevel, followUpCards } from "../lib/deck";
 import { recommend, type Answer, type Ranked } from "../lib/scoring";
 import {
   drawOmikuji,
   isNewYearEvent,
+  loadTodayOmikuji,
   newYearEventYear,
   omikujiSharePostText,
   omikujiShareUrl,
+  parseSharedOmikuji,
+  saveTodayOmikuji,
   type OmikujiResult,
 } from "../lib/new-year";
 import { buildShareUrl, parseSharedIds, parseSharedMatch, sharePostText, xShareUrl } from "../lib/share";
@@ -53,7 +56,6 @@ const MAX_FEATURED = 3;
 const OMIKUJI_SHAKE_MS = 850;
 
 type Phase = "start" | "swipe" | "result" | "omikuji";
-type SwipeChoice = "like" | "nope" | "skip";
 
 /**
  * sharedIds: シェア用のページ（/m/...）で開いたときの、友だちの結果の技術の ID
@@ -69,16 +71,31 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
   /** 正月イベント（1/1〜1/7 JST、または ?event=newyear） */
   const newYear = useMemo(() => isNewYearEvent(new Date(), window.location.search), []);
   const eventYear = useMemo(() => newYearEventYear(new Date()), []);
+  /** 今日（JST）に引いたおみくじ結果（localStorage に保存） */
+  const [todayOmikuji, setTodayOmikuji] = useState<OmikujiResult | null>(() =>
+    newYear ? loadTodayOmikuji(TECHNOLOGIES) : null,
+  );
+  /** おみくじ画面を開いたとき、保存済み結果をすぐ見せるか（false なら新しく引く） */
+  const [showSavedOmikuji, setShowSavedOmikuji] = useState(false);
   /** シェアされた URL（/m/... か、古い形式の ?match=...）で開いたときの、友だちの結果 */
   const [shared, setShared] = useState(() =>
     sharedIds ? parseSharedIds(sharedIds, TECHNOLOGIES) : parseSharedMatch(window.location.search, TECHNOLOGIES),
   );
+  /** シェアされたおみくじ URL（?omikuji=...）で開いたときの、友だちの結果 */
+  const [sharedOmikuji, setSharedOmikuji] = useState(() =>
+    parseSharedOmikuji(window.location.search, TECHNOLOGIES),
+  );
 
   const clearShared = () => {
-    if (!shared) return;
-    // 自分の結果と混ざらないよう、シェアの表示を消して、URL もトップページに戻す
+    if (!shared && !sharedOmikuji) return;
+    // 自分の結果と混ざらないよう、シェアの表示を消して、URL のシェア用部分も戻す
     setShared(null);
-    window.history.replaceState(null, "", "/");
+    setSharedOmikuji(null);
+    const params = new URLSearchParams(window.location.search);
+    params.delete("match");
+    params.delete("omikuji");
+    const nextSearch = params.toString();
+    window.history.replaceState(null, "", nextSearch ? `/?${nextSearch}` : "/");
   };
 
   const start = () => {
@@ -90,42 +107,34 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
     setPhase("swipe");
   };
 
-  const openOmikuji = () => {
+  const openOmikuji = (showSaved = false) => {
     clearShared();
+    setShowSavedOmikuji(showSaved);
     setPhase("omikuji");
   };
 
   /** 答えたカードが画面の外へ飛んでいく演出のあいだは、その向き */
-  const [exiting, setExiting] = useState<SwipeChoice | null>(null);
+  const [exiting, setExiting] = useState<"like" | "nope" | null>(null);
 
   /** 回答を記録して、次のカードへ進む */
   const commit = useCallback(
-    (choice: SwipeChoice) => {
+    (liked: boolean) => {
       const card = deck[answers.length];
       if (!card) return;
-      const entry: Answer =
-        choice === "skip" ? { cardId: card.id, liked: false, skipped: true } : { cardId: card.id, liked: choice === "like" };
-      const next = [...answers, entry];
+      const next = [...answers, { cardId: card.id, liked }];
       setAnswers(next);
-      const available = cardsForLevel(CARDS, level);
-      if (next.length < deck.length) {
-        setDeck((cur) => optimizeNextCard(cur, next, available, TECHNOLOGIES, { level }));
-        return;
-      }
+      if (next.length < deck.length) return;
       // 最初の山札を答え終えたら、関心のある部門の専用カードを 1 回だけ追加する
-      const extra = deck.length === baseCount ? followUpCards(next, available) : [];
-      if (extra.length > 0) {
-        setDeck(optimizeNextCard([...deck, ...extra], next, available, TECHNOLOGIES, { level }));
-      } else {
-        setPhase("result");
-      }
+      const extra = deck.length === baseCount ? followUpCards(next, cardsForLevel(CARDS, level)) : [];
+      if (extra.length > 0) setDeck([...deck, ...extra]);
+      else setPhase("result");
     },
     [deck, answers, baseCount, level],
   );
 
   /** 答える。スワイプ、ボタン、キーのどれでも、カードが飛んでいく演出のあとで記録する */
   const answer = useCallback(
-    (choice: SwipeChoice) => {
+    (liked: boolean) => {
       if (exiting || !deck[answers.length]) return;
       try {
         navigator.vibrate?.(12);
@@ -133,13 +142,13 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
         // 振動に対応していない端末では何もしない
       }
       if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-        commit(choice);
+        commit(liked);
         return;
       }
-      setExiting(choice);
+      setExiting(liked ? "like" : "nope");
       window.setTimeout(() => {
         setExiting(null);
-        commit(choice);
+        commit(liked);
       }, EXIT_MS);
     },
     [exiting, deck, answers, commit],
@@ -157,9 +166,8 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const key = e.key.toLowerCase();
-      if (e.key === "ArrowRight" || key === "y") answer("like");
-      if (e.key === "ArrowLeft" || key === "n") answer("nope");
-      if (e.key === "ArrowDown" || key === "s") answer("skip");
+      if (e.key === "ArrowRight" || key === "y") answer(true);
+      if (e.key === "ArrowLeft" || key === "n") answer(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -170,18 +178,43 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
       <StartScreen
         level={level}
         shared={shared}
+        sharedOmikuji={sharedOmikuji}
+        todayOmikuji={todayOmikuji}
         newYear={newYear}
         eventYear={eventYear}
         onLevelChange={setLevel}
         onStart={start}
-        onOmikuji={openOmikuji}
+        onOmikuji={() => openOmikuji(false)}
+        onOpenSavedOmikuji={() => openOmikuji(true)}
       />
     );
   }
   if (phase === "omikuji") {
-    return <OmikujiScreen year={eventYear} onStartMatch={start} onBack={() => setPhase("start")} />;
+    return (
+      <OmikujiScreen
+        year={eventYear}
+        initialResult={showSavedOmikuji ? todayOmikuji : null}
+        onResult={(r) => {
+          saveTodayOmikuji(r);
+          setTodayOmikuji(r);
+        }}
+        onStartMatch={start}
+        onBack={() => setPhase("start")}
+      />
+    );
   }
-  if (phase === "result") return <ResultScreen answers={answers} level={level} dataUpdated={dataUpdated} onRetry={() => setPhase("start")} />;
+  if (phase === "result") {
+    return (
+      <ResultScreen
+        answers={answers}
+        level={level}
+        dataUpdated={dataUpdated}
+        newYear={newYear}
+        eventYear={eventYear}
+        onRetry={() => setPhase("start")}
+      />
+    );
+  }
 
   const card = deck[answers.length];
   const department = card?.department ? DEPARTMENTS.find((d) => d.id === card.department) : undefined;
@@ -212,31 +245,21 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
         {card ? `${answers.length + 1} 枚目。${card.text}` : ""}
       </p>
       {card && (
-        <SwipeCard
-          key={card.id}
-          card={card}
-          exiting={exiting}
-          hint={answers.length === 0}
-          onSwipe={(liked) => answer(liked ? "like" : "nope")}
-        />
+        <SwipeCard key={card.id} card={card} exiting={exiting} hint={answers.length === 0} onSwipe={answer} />
       )}
 
       <div className="actions">
-        <button className="btn-key nope" onClick={() => answer("nope")} aria-keyshortcuts="n ArrowLeft">
+        <button className="btn-key nope" onClick={() => answer(false)} aria-keyshortcuts="n ArrowLeft">
           <kbd className="keycap" aria-hidden="true">n</kbd>
           <PixelSprite sprite={CROSS} scale={2} />
           <span>興味なし</span>
         </button>
-        <button className="btn-key like" onClick={() => answer("like")} aria-keyshortcuts="y ArrowRight">
+        <button className="btn-key like" onClick={() => answer(true)} aria-keyshortcuts="y ArrowRight">
           <kbd className="keycap" aria-hidden="true">y</kbd>
           <PixelSprite sprite={HEART} scale={2} />
           <span>すき</span>
         </button>
       </div>
-      <button className="btn-skip" onClick={() => answer("skip")} aria-keyshortcuts="s ArrowDown">
-        <kbd className="keycap" aria-hidden="true">s</kbd>
-        <span>どちらでも・わからない</span>
-      </button>
       <p className="hint">カードを左右にスワイプしても答えられます</p>
 
       <div className="sub-actions">
@@ -268,19 +291,25 @@ function MatchNames({ names }: { names: string[] }) {
 function StartScreen({
   level,
   shared,
+  sharedOmikuji,
+  todayOmikuji,
   newYear,
   eventYear,
   onLevelChange,
   onStart,
   onOmikuji,
+  onOpenSavedOmikuji,
 }: {
   level: number;
   shared: Technology[] | null;
+  sharedOmikuji: OmikujiResult | null;
+  todayOmikuji: OmikujiResult | null;
   newYear: boolean;
   eventYear: number;
   onLevelChange: (level: number) => void;
   onStart: () => void;
   onOmikuji: () => void;
+  onOpenSavedOmikuji: () => void;
 }) {
   return (
     <main className="screen start">
@@ -289,6 +318,23 @@ function StartScreen({
           <p className="window-label">友だちのマッチング結果</p>
           <MatchNames names={shared.map((t) => t.name)} />
           <p className="shared-cta">あなたにぴったりの技術も見つけよう</p>
+        </TermWindow>
+      )}
+      {sharedOmikuji && (
+        <TermWindow
+          title="~/tecupid/omikuji/shared"
+          className="shared shared-omikuji"
+          role="region"
+          aria-label="シェアされたおみくじ結果"
+        >
+          <p className="window-label">友だちの{eventYear}年 技術おみくじ</p>
+          <p className="shared-omikuji-result">
+            <span className={`fortune-${sharedOmikuji.fortune.id}`}>【{sharedOmikuji.fortune.label}】</span>
+            <span>{sharedOmikuji.tech.name}</span>
+          </p>
+          <p className="shared-cta">
+            {newYear ? "あなたも今年の技術おみくじを引いてみよう" : "あなたにぴったりの技術も見つけよう"}
+          </p>
         </TermWindow>
       )}
       {newYear && (
@@ -333,7 +379,13 @@ function StartScreen({
             <PixelSprite sprite={OMIKUJI_BOX} scale={2} />
             <span>{eventYear}年 技術おみくじを引く</span>
           </button>
-          <p className="omikuji-cta-note">正月限定：ワンタップで今年の運勢と 1 技術が出ます</p>
+          {todayOmikuji ? (
+            <button className="btn-text omikuji-saved" onClick={onOpenSavedOmikuji}>
+              今日のおみくじ：【{todayOmikuji.fortune.label}】{todayOmikuji.tech.name}（結果を見る）
+            </button>
+          ) : (
+            <p className="omikuji-cta-note">正月限定：ワンタップで今年の運勢と 1 技術が出ます</p>
+          )}
         </div>
       )}
 
@@ -393,7 +445,7 @@ function SwipeCard({
 }: {
   card: FeatureCard;
   /** 答えた直後、カードが飛んでいく向き */
-  exiting: SwipeChoice | null;
+  exiting: "like" | "nope" | null;
   /** 最初のカード。左右に揺らして、スワイプできることを見せる */
   hint: boolean;
   onSwipe: (liked: boolean) => void;
@@ -477,17 +529,13 @@ function SwipeCard({
   };
 
   const stamp = exiting ?? (dx > 40 ? "like" : dx < -40 ? "nope" : null);
-  const transform =
-    exiting === "skip"
-      ? "translateY(-36px) scale(0.95)"
-      : exiting
-        ? `translateX(${exiting === "like" ? 120 : -120}vw) rotate(${exiting === "like" ? 24 : -24}deg)`
-        : `translateX(${dx}px) rotate(${dx / 20}deg)`;
+  const transform = exiting
+    ? `translateX(${exiting === "like" ? 120 : -120}vw) rotate(${exiting === "like" ? 24 : -24}deg)`
+    : `translateX(${dx}px) rotate(${dx / 20}deg)`;
   const className = [
     "card",
     dragging && "dragging",
     exiting && "leaving",
-    exiting === "skip" && "leaving-skip",
     hint && !dragging && dx === 0 && !exiting && "wiggle",
   ]
     .filter(Boolean)
@@ -518,8 +566,8 @@ function SwipeCard({
       )}
       {exiting && (
         <div className={`big-stamp ${exiting}`} aria-hidden="true">
-          {exiting !== "skip" && <PixelSprite sprite={exiting === "like" ? HEART : CROSS} scale={6} />}
-          <span>{exiting === "like" ? "すき！" : exiting === "nope" ? "興味なし" : "どちらでも"}</span>
+          <PixelSprite sprite={exiting === "like" ? HEART : CROSS} scale={6} />
+          <span>{exiting === "like" ? "すき！" : "興味なし"}</span>
         </div>
       )}
       <p className="term-prompt" aria-hidden="true">
@@ -537,18 +585,24 @@ function SwipeCard({
 
 function OmikujiScreen({
   year,
+  initialResult,
+  onResult,
   onStartMatch,
   onBack,
 }: {
   year: number;
+  initialResult: OmikujiResult | null;
+  onResult: (result: OmikujiResult) => void;
   onStartMatch: () => void;
   onBack: () => void;
 }) {
-  const [shaking, setShaking] = useState(true);
-  const [result, setResult] = useState<OmikujiResult | null>(null);
-  const [drawCount, setDrawCount] = useState(0);
+  const [shaking, setShaking] = useState(initialResult === null);
+  const [result, setResult] = useState<OmikujiResult | null>(initialResult);
+  const [drawCount, setDrawCount] = useState(initialResult ? 1 : 0);
   const timerRef = useRef<number | null>(null);
-  const lastTechIdRef = useRef<string | undefined>(undefined);
+  const lastTechIdRef = useRef<string | undefined>(initialResult?.tech.id);
+  const onResultRef = useRef(onResult);
+  onResultRef.current = onResult;
 
   const draw = useCallback(() => {
     if (timerRef.current !== null) {
@@ -562,6 +616,7 @@ function OmikujiScreen({
       setResult(next);
       setDrawCount((c) => c + 1);
       setShaking(false);
+      onResultRef.current(next);
       return;
     }
 
@@ -571,18 +626,21 @@ function OmikujiScreen({
       setResult(next);
       setDrawCount((c) => c + 1);
       setShaking(false);
+      onResultRef.current(next);
     }, OMIKUJI_SHAKE_MS);
   }, []);
 
   useEffect(() => {
-    draw();
+    if (!initialResult) draw();
     return () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
-  }, [draw]);
+  }, [draw, initialResult]);
 
   const department = result ? DEPARTMENTS.find((d) => d.id === result.tech.department) : undefined;
-  const shareUrl = omikujiShareUrl(window.location.origin);
+  const shareUrl = result
+    ? omikujiShareUrl(window.location.origin, result.fortune.id, result.tech.id)
+    : omikujiShareUrl(window.location.origin);
   const shareText = result ? omikujiSharePostText(year, result.fortune.label, result.tech.name) : "";
 
   return (
@@ -618,6 +676,14 @@ function OmikujiScreen({
             <p className="omikuji-tech-name">{result.tech.name}</p>
             <p className="omikuji-tech-summary">{result.tech.summary}</p>
             <p className="omikuji-message">{result.fortune.message}</p>
+            <dl className="omikuji-items" aria-label="エンジニア運勢">
+              {result.fortune.items.map((item) => (
+                <div key={item.label} className="omikuji-item">
+                  <dt>{item.label}</dt>
+                  <dd>{item.text}</dd>
+                </div>
+              ))}
+            </dl>
             <p className="omikuji-lucky">
               <span className="omikuji-lucky-label">ラッキーアクション：</span>
               {result.luckyAction}
@@ -659,11 +725,15 @@ function ResultScreen({
   answers,
   level,
   dataUpdated,
+  newYear,
+  eventYear,
   onRetry,
 }: {
   answers: Answer[];
   level: number;
   dataUpdated: string;
+  newYear: boolean;
+  eventYear: number;
   onRetry: () => void;
 }) {
   const result = useMemo(() => recommend(answers, CARDS, TECHNOLOGIES, { level }), [answers, level]);
@@ -681,11 +751,13 @@ function ResultScreen({
 
   return (
     <main className="screen result">
-      <p className="eyebrow result-eyebrow">$ tecupid match --level {level}</p>
+      <p className="eyebrow result-eyebrow">
+        {newYear ? `$ tecupid match --level ${level} --new-year ${eventYear}` : `$ tecupid match --level ${level}`}
+      </p>
       <div className="result-head">
-        <PixelSprite sprite={SPARKLE} scale={3} />
-        <h1 className="result-title">あなたにぴったりの技術</h1>
-        <PixelSprite sprite={SPARKLE} scale={3} />
+        <PixelSprite sprite={newYear ? KADOMATSU : SPARKLE} scale={newYear ? 2 : 3} />
+        <h1 className="result-title">{newYear ? `${eventYear}年、あなたにぴったりの技術` : "あなたにぴったりの技術"}</h1>
+        <PixelSprite sprite={newYear ? KAGAMIMOCHI : SPARKLE} scale={newYear ? 2 : 3} />
       </div>
       {level < 10 && (
         <p className="level-note">

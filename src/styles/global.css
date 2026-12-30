@@ -1101,32 +1101,6 @@ body[data-phase="swipe"] .site-footer {
   }
 }
 
-.btn-skip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 6px 16px;
-  border: 2px solid var(--muted);
-  background: transparent;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.btn-skip:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.card.leaving-skip {
-  opacity: 0;
-}
-
-.big-stamp.skip {
-  color: var(--muted);
-}
-
 /* 正月イベント・新春おみくじ */
 .newyear-banner {
   display: inline-flex;
@@ -1193,6 +1167,54 @@ body[data-phase="swipe"] .site-footer {
   margin: 12px 0 0;
   color: var(--muted);
   font-size: 14px;
+}
+
+.omikuji-saved {
+  margin-top: 8px;
+  color: var(--amber);
+  font-size: 14px;
+}
+
+.shared-omikuji-result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 24px;
+  color: var(--window-text);
+}
+
+.omikuji-items {
+  display: grid;
+  gap: 6px;
+  margin: 0 auto 16px;
+  padding: 12px 14px;
+  max-width: 46ch;
+  background: var(--surface);
+  text-align: left;
+}
+
+.omikuji-item {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.omikuji-item dt {
+  color: var(--muted);
+}
+
+.omikuji-item dt::before {
+  content: "> ";
+  color: var(--accent);
+}
+
+.omikuji-item dd {
+  margin: 0;
+  color: var(--window-text);
 }
 
 .omikuji {
