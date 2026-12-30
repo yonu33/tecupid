@@ -65,6 +65,15 @@ describe("おみくじの抽選", () => {
       expect(f.items.length).toBeGreaterThanOrEqual(3);
     }
   });
+
+  it("department を指定すると、その部門の技術だけから抽選する", () => {
+    for (const dept of DEPARTMENT_IDS) {
+      for (let i = 0; i < 5; i++) {
+        const res = drawOmikuji(TECHNOLOGIES, { department: dept, random: () => i / 5 });
+        expect(res.tech.department).toBe(dept);
+      }
+    }
+  });
 });
 
 describe("おみくじのシェア", () => {

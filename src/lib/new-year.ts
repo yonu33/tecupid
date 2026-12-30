@@ -140,6 +140,8 @@ export const DEPARTMENT_LUCKY_ACTIONS: Record<DepartmentId, string> = {
   security: "公式ガイドや自分の演習環境で基本の仕組みを確かめてみよう",
 };
 
+export type OmikujiScope = "all" | DepartmentId;
+
 export type OmikujiResult = {
   fortune: Fortune;
   tech: Technology;
@@ -159,17 +161,23 @@ export function pickFortune(random: () => number = Math.random): Fortune {
 
 /**
  * 新春・技術おみくじを 1 回引く。
+ * department を指定すると、その部門の技術だけに絞って抽選する（"all" または未指定なら全技術）。
  * excludeTechId を渡すと、直前と同じ技術が続けて出ないように候補から外す（候補が 2 件以上のとき）。
  */
 export function drawOmikuji(
   technologies: readonly Technology[],
-  options: { excludeTechId?: string; random?: () => number } = {},
+  options: { department?: OmikujiScope; excludeTechId?: string; random?: () => number } = {},
 ): OmikujiResult {
   const random = options.random ?? Math.random;
-  const pool =
-    options.excludeTechId && technologies.length > 1
-      ? technologies.filter((t) => t.id !== options.excludeTechId)
+  const scoped =
+    options.department && options.department !== "all"
+      ? technologies.filter((t) => t.department === options.department)
       : technologies;
+  const base = scoped.length > 0 ? scoped : technologies;
+  const pool =
+    options.excludeTechId && base.length > 1
+      ? base.filter((t) => t.id !== options.excludeTechId)
+      : base;
   const techIndex = Math.min(pool.length - 1, Math.floor(random() * pool.length));
   const tech = pool[techIndex];
   const fortune = pickFortune(random);

@@ -16,6 +16,7 @@ import {
   parseSharedOmikuji,
   saveTodayOmikuji,
   type OmikujiResult,
+  type OmikujiScope,
 } from "../lib/new-year";
 import { buildShareUrl, parseSharedIds, parseSharedMatch, sharePostText, xShareUrl } from "../lib/share";
 import PixelSprite from "./PixelSprite";
@@ -77,6 +78,8 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
   );
   /** おみくじ画面を開いたとき、保存済み結果をすぐ見せるか（false なら新しく引く） */
   const [showSavedOmikuji, setShowSavedOmikuji] = useState(false);
+  /** おみくじの対象分野（"all" なら全技術、部門 ID ならその部門だけ） */
+  const [omikujiScope, setOmikujiScope] = useState<OmikujiScope>("all");
   /** シェアされた URL（/m/... か、古い形式の ?match=...）で開いたときの、友だちの結果 */
   const [shared, setShared] = useState(() =>
     sharedIds ? parseSharedIds(sharedIds, TECHNOLOGIES) : parseSharedMatch(window.location.search, TECHNOLOGIES),
@@ -107,9 +110,10 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
     setPhase("swipe");
   };
 
-  const openOmikuji = (showSaved = false) => {
+  const openOmikuji = (options: { showSaved?: boolean; scope?: OmikujiScope } = {}) => {
     clearShared();
-    setShowSavedOmikuji(showSaved);
+    setShowSavedOmikuji(options.showSaved ?? false);
+    setOmikujiScope(options.scope ?? "all");
     setPhase("omikuji");
   };
 
@@ -184,8 +188,8 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
         eventYear={eventYear}
         onLevelChange={setLevel}
         onStart={start}
-        onOmikuji={() => openOmikuji(false)}
-        onOpenSavedOmikuji={() => openOmikuji(true)}
+        onOmikuji={() => openOmikuji({ showSaved: false, scope: "all" })}
+        onOpenSavedOmikuji={() => openOmikuji({ showSaved: true, scope: "all" })}
       />
     );
   }
@@ -193,6 +197,7 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
     return (
       <OmikujiScreen
         year={eventYear}
+        initialScope={omikujiScope}
         initialResult={showSavedOmikuji ? todayOmikuji : null}
         onResult={(r) => {
           saveTodayOmikuji(r);
@@ -211,6 +216,7 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
         dataUpdated={dataUpdated}
         newYear={newYear}
         eventYear={eventYear}
+        onOmikuji={(scope) => openOmikuji({ showSaved: false, scope })}
         onRetry={() => setPhase("start")}
       />
     );
@@ -585,17 +591,20 @@ function SwipeCard({
 
 function OmikujiScreen({
   year,
+  initialScope,
   initialResult,
   onResult,
   onStartMatch,
   onBack,
 }: {
   year: number;
+  initialScope: OmikujiScope;
   initialResult: OmikujiResult | null;
   onResult: (result: OmikujiResult) => void;
   onStartMatch: () => void;
   onBack: () => void;
 }) {
+  const [scope, setScope] = useState<OmikujiScope>(initialScope);
   const [shaking, setShaking] = useState(initialResult === null);
   const [result, setResult] = useState<OmikujiResult | null>(initialResult);
   const [drawCount, setDrawCount] = useState(initialResult ? 1 : 0);
@@ -604,12 +613,15 @@ function OmikujiScreen({
   const onResultRef = useRef(onResult);
   onResultRef.current = onResult;
 
-  const draw = useCallback(() => {
+  const draw = useCallback((targetScope: OmikujiScope) => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    const next = drawOmikuji(TECHNOLOGIES, { excludeTechId: lastTechIdRef.current });
+    const next = drawOmikuji(TECHNOLOGIES, {
+      department: targetScope,
+      excludeTechId: lastTechIdRef.current,
+    });
     lastTechIdRef.current = next.tech.id;
 
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
@@ -631,11 +643,16 @@ function OmikujiScreen({
   }, []);
 
   useEffect(() => {
-    if (!initialResult) draw();
+    if (!initialResult) draw(initialScope);
     return () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
-  }, [draw, initialResult]);
+  }, [draw, initialResult, initialScope]);
+
+  const changeScope = (nextScope: OmikujiScope) => {
+    setScope(nextScope);
+    draw(nextScope);
+  };
 
   const department = result ? DEPARTMENTS.find((d) => d.id === result.tech.department) : undefined;
   const shareUrl = result
@@ -645,11 +662,33 @@ function OmikujiScreen({
 
   return (
     <main className="screen omikuji">
-      <p className="eyebrow result-eyebrow">$ tecupid omikuji --year {year}</p>
+      <p className="eyebrow result-eyebrow">
+        {scope === "all" ? `$ tecupid omikuji --year ${year}` : `$ tecupid omikuji --year ${year} --dept ${scope}`}
+      </p>
       <div className="result-head">
         <PixelSprite sprite={KADOMATSU} scale={2} />
         <h1 className="result-title">{year}年 技術おみくじ</h1>
         <PixelSprite sprite={KAGAMIMOCHI} scale={2} />
+      </div>
+
+      <div className="omikuji-scopes" role="group" aria-label="おみくじの対象分野">
+        <button
+          className="scope-chip"
+          aria-pressed={scope === "all"}
+          onClick={() => changeScope("all")}
+        >
+          ぜんぶ
+        </button>
+        {DEPARTMENTS.map((d) => (
+          <button
+            key={d.id}
+            className="scope-chip"
+            aria-pressed={scope === d.id}
+            onClick={() => changeScope(d.id)}
+          >
+            {d.name}
+          </button>
+        ))}
       </div>
 
       {shaking || !result ? (
@@ -701,7 +740,7 @@ function OmikujiScreen({
           <ShareBox key={drawCount} text={shareText} url={shareUrl} />
 
           <div className="omikuji-actions">
-            <button className="btn-omikuji" onClick={draw}>
+            <button className="btn-omikuji" onClick={() => draw(scope)}>
               <PixelSprite sprite={OMIKUJI_BOX} scale={2} />
               <span>もう一回引く</span>
             </button>
@@ -727,6 +766,7 @@ function ResultScreen({
   dataUpdated,
   newYear,
   eventYear,
+  onOmikuji,
   onRetry,
 }: {
   answers: Answer[];
@@ -734,12 +774,15 @@ function ResultScreen({
   dataUpdated: string;
   newYear: boolean;
   eventYear: number;
+  onOmikuji: (scope: OmikujiScope) => void;
   onRetry: () => void;
 }) {
   const result = useMemo(() => recommend(answers, CARDS, TECHNOLOGIES, { level }), [answers, level]);
   // 関心のある部門のうち、関心度の高い順に最大 MAX_FEATURED 部門（言語を含む）を上に出す
   const featured = result.departments.filter((d) => d.featured).slice(0, MAX_FEATURED);
   const others = result.departments.filter((d) => !featured.includes(d));
+  /** 結果画面からおみくじを引くときの初期対象。関心のある部門（言語以外があれば最上位、なければ言語） */
+  const omikujiDept = featured.find((d) => d.department.id !== "language")?.department ?? DEPARTMENTS[0];
   /** マッチ度の基準。すべての部門で最もスコアの高い技術を 100 とする */
   const best = Math.max(0, ...result.departments.map((d) => d.ranked[0]?.score ?? 0));
   /** シェアするのは、おすすめの組み合わせ（なければ言語の 1 位） */
@@ -803,6 +846,18 @@ function ResultScreen({
             />
           ))}
         </details>
+      )}
+
+      {newYear && (
+        <div className="result-omikuji-cta">
+          <button className="btn-omikuji" onClick={() => onOmikuji(omikujiDept.id)}>
+            <PixelSprite sprite={OMIKUJI_BOX} scale={2} />
+            <span>{eventYear}年 技術おみくじも引く</span>
+          </button>
+          <p className="omikuji-cta-note">
+            関心のある「{omikujiDept.name}」部門から引きます（あとから全分野にも変更できます）
+          </p>
+        </div>
       )}
 
       <div className="sub-actions result-actions">
