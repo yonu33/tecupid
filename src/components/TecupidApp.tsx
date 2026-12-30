@@ -333,13 +333,13 @@ function StartScreen({
           role="region"
           aria-label="シェアされたおみくじ結果"
         >
-          <p className="window-label">友だちの{eventYear}年 技術おみくじ</p>
+          <p className="window-label">友だちの{eventYear}年 技術縁結びみくじ</p>
           <p className="shared-omikuji-result">
             <span className={`fortune-${sharedOmikuji.fortune.id}`}>【{sharedOmikuji.fortune.label}】</span>
             <span>{sharedOmikuji.tech.name}</span>
           </p>
           <p className="shared-cta">
-            {newYear ? "あなたも今年の技術おみくじを引いてみよう" : "あなたにぴったりの技術も見つけよう"}
+            {newYear ? "あなたも今年の技術縁結びみくじを引いてみよう" : "あなたにぴったりの技術も見つけよう"}
           </p>
         </TermWindow>
       )}
@@ -383,7 +383,7 @@ function StartScreen({
         <div className="omikuji-cta">
           <button className="btn-omikuji" onClick={onOmikuji}>
             <PixelSprite sprite={OMIKUJI_BOX} scale={2} />
-            <span>{eventYear}年 技術おみくじを引く</span>
+            <span>{eventYear}年 技術縁結びみくじを引く</span>
           </button>
           {todayOmikuji ? (
             <button className="btn-text omikuji-saved" onClick={onOpenSavedOmikuji}>
@@ -667,7 +667,7 @@ function OmikujiScreen({
       </p>
       <div className="result-head">
         <PixelSprite sprite={KADOMATSU} scale={2} />
-        <h1 className="result-title">{year}年 技術おみくじ</h1>
+        <h1 className="result-title">{year}年 技術縁結びみくじ</h1>
         <PixelSprite sprite={KAGAMIMOCHI} scale={2} />
       </div>
 
@@ -852,7 +852,7 @@ function ResultScreen({
         <div className="result-omikuji-cta">
           <button className="btn-omikuji" onClick={() => onOmikuji(omikujiDept.id)}>
             <PixelSprite sprite={OMIKUJI_BOX} scale={2} />
-            <span>{eventYear}年 技術おみくじも引く</span>
+            <span>{eventYear}年 技術縁結びみくじも引く</span>
           </button>
           <p className="omikuji-cta-note">
             関心のある「{omikujiDept.name}」部門から引きます（あとから全分野にも変更できます）

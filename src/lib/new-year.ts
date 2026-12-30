@@ -195,7 +195,7 @@ export function drawOmikuji(
 
 /** おみくじ結果を SNS にシェアする文章 */
 export function omikujiSharePostText(year: number, fortuneLabel: string, techName: string): string {
-  return `${year}年の技術おみくじは【${fortuneLabel}】！\n今年の推し技術は『${techName}』でした！\n${SHARE_HASHTAG}`;
+  return `${year}年の技術縁結びみくじは【${fortuneLabel}】！\n今年ご縁のある技術は『${techName}』でした！\n${SHARE_HASHTAG}`;
 }
 
 /** おみくじ結果のシェア先 URL。運勢と技術 ID をクエリに入れて友だちにも結果を見せる */

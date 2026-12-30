@@ -79,7 +79,7 @@ describe("おみくじの抽選", () => {
 describe("おみくじのシェア", () => {
   it("年・運勢・技術名と #tecupid を含む文章を作る", () => {
     expect(omikujiSharePostText(2027, "大吉", "Rust")).toBe(
-      "2027年の技術おみくじは【大吉】！\n今年の推し技術は『Rust』でした！\n#tecupid",
+      "2027年の技術縁結びみくじは【大吉】！\n今年ご縁のある技術は『Rust』でした！\n#tecupid",
     );
   });
 
