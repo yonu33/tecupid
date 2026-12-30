@@ -27,7 +27,7 @@ export const CARDS: FeatureCard[] = [
   { id: "d07", axis: "domain", text: "画面もサーバーも、1 つのプロジェクトでまとめて作りたい", example: "1 人で Web サービスを丸ごと作るイメージ", tags: { "full-stack": 1, "web-frontend": 0.5, "web-backend": 0.5 } },
   { id: "d08", axis: "domain", text: "見た目のデザインより、裏側の仕組みづくりに興味がある", tags: { "web-backend": 0.5, systems: 0.5, "web-frontend": -0.5 } },
   { id: "d09", axis: "domain", text: "OS やハードウェアに近い、低いレイヤーを触ってみたい", example: "OS、デバイスドライバー、ゲームエンジンなど", tags: { systems: 1 } },
-  { id: "d10", axis: "domain", text: "マイコンや IoT 機器を動かすプログラムを書いてみたい", example: "小さな電子工作やセンサーの制御など", tags: { systems: 1 } },
+  { id: "d10", axis: "domain", text: "マイコンや IoT 機器を動かすプログラムを書いてみたい", example: "小さな電子工作やセンサーの制御など", tags: { systems: 1, "embedded-iot": 1 } },
   { id: "d11", axis: "domain", text: "たくさんのアクセスをさばく Web サービスの仕組みを作りたい", tags: { "web-backend": 1, concurrency: 0.5 } },
   { id: "d12", axis: "domain", text: "データを分析したり、機械学習のモデルを動かしたりしたい", tags: { "data-ai": 1 } },
   { id: "d13", axis: "domain", text: "グラフや統計を使って、データから何かを見つけるのが好き", tags: { "data-ai": 1 } },
@@ -39,6 +39,10 @@ export const CARDS: FeatureCard[] = [
   { id: "d19", axis: "domain", text: "パズルのような問題を、速く解ける手順を考えるのが好き", example: "競技プログラミングのような問題", tags: { algorithm: 1 } },
   { id: "d20", axis: "domain", text: "数式を使って、ものごとの仕組みを説明するのが好き", tags: { math: 1 } },
   { id: "d21", axis: "domain", text: "システムを攻撃から守る仕組みや、弱点の見つけ方に興味がある", tags: { security: 1 } },
+  { id: "d22", axis: "domain", text: "作ったアプリをクラウドに公開して、世界中から使えるようにしたい", tags: { cloud: 1 } },
+  { id: "d23", axis: "domain", text: "自動テストを書いて、壊れにくく安心して直せるコードにしたい", tags: { testing: 1 } },
+  { id: "d24", axis: "domain", text: "見栄えのいい画面デザインや、使い心地の細かい調整にこだわりたい", tags: { "ui-design": 1, "web-frontend": 0.5 } },
+  { id: "d25", axis: "domain", text: "コンピュータやインターネットが裏側でどう動くか、仕組みから知りたい", tags: { "cs-basics": 1 } },
 
   // 部門の専用カード: フレームワーク（モバイルに関心がある人だけ）
   { id: "p01", axis: "department", department: "framework", requires: "mobile", text: "iPhone や iPad で動くアプリを作りたい", tags: { ios: 1 } },
@@ -59,6 +63,34 @@ export const CARDS: FeatureCard[] = [
   { id: "a04", axis: "department", department: "ai-data", text: "学習の 1 ステップずつを自分で書いて、中で何が起きているかを理解したい", tags: { "high-level-api": -1 } },
   { id: "a05", axis: "department", department: "ai-data", text: "Excel のような表のデータを、コードで集計したり加工したりしたい", example: "売上データの月別の集計や、抜けている値の処理など", tags: { dataframe: 1 } },
   { id: "a06", axis: "department", department: "ai-data", text: "モデルを作るより、データを整えて傾向を見つけるほうが楽しそう", tags: { dataframe: 1, "deep-learning": -0.5 } },
+  { id: "a07", axis: "department", department: "ai-data", text: "大規模言語モデルを動かしたり、生成 AI を使ったアプリを作ったりしたい", tags: { "llm-genai": 1 } },
+
+  // 部門の専用カード: クラウド
+  { id: "c01", axis: "department", department: "cloud", text: "大規模なサービスまで支えられる、定番の総合クラウドを学びたい", tags: { "enterprise-cloud": 1 } },
+  { id: "c02", axis: "department", department: "cloud", text: "サーバーの管理を任せて、世界中の拠点から速く応答する仕組みを使いたい", tags: { "edge-serverless": 1 } },
+  { id: "c03", axis: "department", department: "cloud", text: "コードを push するだけで、Web 画面をすぐ公開できる手軽さを重視したい", tags: { "frontend-hosting": 1 } },
+
+  // 部門の専用カード: テスト・品質
+  { id: "t01", axis: "department", department: "testing", text: "関数やロジックが正しく動くかを、高速な単体テストで確かめたい", tags: { "unit-test": 1 } },
+  { id: "t02", axis: "department", department: "testing", text: "実際のブラウザを自動でクリックさせて、画面の動作をまるごと検証したい", tags: { "e2e-test": 1 } },
+  { id: "t03", axis: "department", department: "testing", text: "ボタンやカードなど UI の部品を一覧にして、見た目や状態を確認したい", tags: { "ui-catalog": 1 } },
+
+  // 部門の専用カード: UI・スタイリング
+  { id: "u01", axis: "department", department: "ui-design", text: "コードの中で素早くレイアウトや配色を整えられる仕組みがいい", tags: { "css-styling": 1 } },
+  { id: "u02", axis: "department", department: "ui-design", text: "コードを書く前に、デザインツールで画面の完成イメージを組み立てたい", tags: { "design-tool": 1 } },
+  { id: "u03", axis: "department", department: "ui-design", text: "キーボード操作や読み上げにも対応した、誰にでも優しい画面を作りたい", tags: { accessibility: 1 } },
+  { id: "u04", axis: "department", department: "ui-design", text: "ブラウザの中で立体的な 3D モデルや動きのある映像を表現したい", tags: { "web-3d": 1 } },
+
+  // 部門の専用カード: 組み込み・IoT
+  { id: "h01", axis: "department", department: "embedded", text: "LED やセンサーをつないで、小さな基板を直接コントロールしてみたい", tags: { microcontroller: 1 } },
+  { id: "h02", axis: "department", department: "embedded", text: "手のひらサイズの小型コンピュータで、サーバーやカメラ制御をしてみたい", tags: { "linux-board": 1 } },
+  { id: "h03", axis: "department", department: "embedded", text: "自律的に動くロボットの制御やセンサー連携に挑戦してみたい", tags: { robotics: 1 } },
+
+  // 部門の専用カード: CS 基礎
+  { id: "k01", axis: "department", department: "cs-basics", text: "複数のアプリが同時に動く仕組みや、メモリ管理の裏側を知りたい", tags: { "os-internals": 1 } },
+  { id: "k02", axis: "department", department: "cs-basics", text: "URL を開いてから画面が届くまでの、通信の仕組みを深く理解したい", tags: { "computer-network": 1 } },
+  { id: "k03", axis: "department", department: "cs-basics", text: "プログラムの文章が機械の命令に変わる仕組みや、自作言語に興味がある", tags: { compiler: 1 } },
+  { id: "k04", axis: "department", department: "cs-basics", text: "0 と 1 の回路から CPU が命令を実行するまでを仕組みから知りたい", tags: { "computer-architecture": 1 } },
 
   // 部門の専用カード: データベース
   { id: "b01", axis: "department", department: "database", text: "表（テーブル）どうしを結び付けて、SQL でデータを取り出したい", example: "「注文」と「商品」の表をつないで、売上を計算するなど", tags: { relational: 1 } },

@@ -18,17 +18,22 @@ export const CORE_DOMAIN_TAGS: readonly Tag[] = [
   "mobile",
   "systems",
   "infra",
+  "cloud",
   "data-ai",
   "database",
+  "testing",
+  "ui-design",
+  "embedded-iot",
   "game",
   "algorithm",
   "math",
   "security",
+  "cs-basics",
 ];
 
 /** 部門の専用カード（department）は最初の山札に入れず、followUpCards で追加する */
-// 主要 11 分野をすべてカバーしつつ、合計 20 枚のテンポを保つ配分にする
-export const DEFAULT_QUOTA: Quota = { domain: 11, language: 6, framework: 2, department: 0, ecosystem: 1 };
+// 主要 16 分野をすべてカバーしつつ、同じ軸が連続しすぎない配分にする
+export const DEFAULT_QUOTA: Quota = { domain: 16, language: 6, framework: 2, department: 0, ecosystem: 2 };
 
 /** 追加で出す部門の専用カードの最大枚数 */
 export const MAX_FOLLOW_UPS = 4;

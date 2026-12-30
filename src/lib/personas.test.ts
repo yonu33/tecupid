@@ -301,4 +301,41 @@ describe("ペルソナ", () => {
       }
     }
   });
+
+  it("AI: 生成 AI・LLM を手軽にローカルで試したい → Ollama、モデルを深掘りしたい → Hugging Face", () => {
+    expect(deptTop("ai-data", ["d12", "a07", "a03"])).toBe("ollama");
+    expect(deptTop("ai-data", ["d12", "a07", "a01"])).toBe("huggingface");
+  });
+
+  it("クラウド: 定番総合 → AWS、エッジサーバーレス → Cloudflare、Web公開特化 → Vercel", () => {
+    expect(deptTop("cloud", ["d22", "c01", "e04"])).toBe("aws");
+    expect(deptTop("cloud", ["d22", "c02"], ["c03"])).toBe("cloudflare");
+    expect(deptTop("cloud", ["d22", "c03"])).toBe("vercel");
+  });
+
+  it("テスト・品質: 単体テスト → Vitest、E2E → Playwright、UIカタログ → Storybook", () => {
+    expect(deptTop("testing", ["d23", "t01"])).toBe("vitest");
+    expect(deptTop("testing", ["d23", "t02", "e06"])).toBe("playwright");
+    expect(deptTop("testing", ["d23", "t03"])).toBe("storybook");
+  });
+
+  it("UI・スタイリング: CSS → Tailwind CSS、デザイン → Figma、アクセシビリティ → Web アクセシビリティ、3D → Three.js", () => {
+    expect(deptTop("ui-design", ["d24", "u01"])).toBe("tailwind-css");
+    expect(deptTop("ui-design", ["d24", "u02"])).toBe("figma");
+    expect(deptTop("ui-design", ["d24", "u03"])).toBe("web-accessibility");
+    expect(deptTop("ui-design", ["d24", "u04"])).toBe("threejs");
+  });
+
+  it("組み込み・IoT: マイコン定番 → Arduino、小型Linux → Raspberry Pi、ロボット → ROS 2", () => {
+    expect(deptTop("embedded", ["d10", "h01", "e04"])).toBe("arduino");
+    expect(deptTop("embedded", ["d10", "h02"], ["h03"])).toBe("raspberry-pi");
+    expect(deptTop("embedded", ["d10", "h03"])).toBe("ros2");
+  });
+
+  it("CS 基礎: OS / ネットワーク / コンパイラ / アーキテクチャをそれぞれ 1 位に推薦する", () => {
+    expect(deptTop("cs-basics", ["d25", "k01"])).toBe("operating-systems");
+    expect(deptTop("cs-basics", ["d25", "k02"])).toBe("computer-networks");
+    expect(deptTop("cs-basics", ["d25", "k03"])).toBe("compilers");
+    expect(deptTop("cs-basics", ["d25", "k04"])).toBe("computer-architecture");
+  });
 });

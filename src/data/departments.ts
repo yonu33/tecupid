@@ -1,7 +1,22 @@
 // 結果画面の部門。docs/requirements.md の 6.6 を参照。
 import type { Tag } from "./tags";
 
-export const DEPARTMENT_IDS = ["language", "framework", "infra", "ai-data", "database", "game", "algorithm", "math", "security"] as const;
+export const DEPARTMENT_IDS = [
+  "language",
+  "framework",
+  "infra",
+  "cloud",
+  "ai-data",
+  "database",
+  "testing",
+  "ui-design",
+  "embedded",
+  "game",
+  "algorithm",
+  "math",
+  "security",
+  "cs-basics",
+] as const;
 
 export type DepartmentId = (typeof DEPARTMENT_IDS)[number];
 
@@ -21,8 +36,12 @@ export const DEPARTMENTS: Department[] = [
   { id: "language", name: "言語", interestTags: null },
   { id: "framework", name: "フレームワーク", interestTags: ["web-frontend", "web-backend", "mobile", "full-stack"] },
   { id: "infra", name: "インフラ・DevOps", interestTags: ["infra"] },
+  { id: "cloud", name: "クラウド", interestTags: ["cloud"] },
   { id: "ai-data", name: "AI・データ", interestTags: ["data-ai"] },
   { id: "database", name: "データベース", interestTags: ["database"] },
+  { id: "testing", name: "テスト・品質", interestTags: ["testing"] },
+  { id: "ui-design", name: "UI・スタイリング", interestTags: ["ui-design"] },
+  { id: "embedded", name: "組み込み・IoT", interestTags: ["embedded-iot"] },
   { id: "game", name: "ゲーム開発", interestTags: ["game"] },
   { id: "algorithm", name: "アルゴリズム", interestTags: ["algorithm"] },
   { id: "math", name: "数学", interestTags: ["math"] },
@@ -32,4 +51,5 @@ export const DEPARTMENTS: Department[] = [
     interestTags: ["security"],
     note: "攻撃の技術は、自分の環境か、許可された演習環境でだけ試しましょう。許可なく他人のシステムを攻撃することは、不正アクセス禁止法などで禁止されています。",
   },
+  { id: "cs-basics", name: "CS 基礎", interestTags: ["cs-basics"] },
 ];

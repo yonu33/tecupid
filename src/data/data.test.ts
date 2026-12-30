@@ -6,7 +6,10 @@ import { DEPARTMENTS } from "./departments";
 import {
   AI_DATA,
   ALGORITHMS,
+  CLOUD_PLATFORMS,
+  CS_BASICS_TOPICS,
   DATABASES,
+  EMBEDDED_TOOLS,
   FRAMEWORKS,
   GAME_ENGINES,
   INFRA,
@@ -14,6 +17,8 @@ import {
   MATH_TOPICS,
   SECURITY_TOPICS,
   TECHNOLOGIES,
+  TESTING_TOOLS,
+  UI_DESIGN_TOOLS,
 } from "./technologies";
 
 const ALLOWED_WEIGHTS = new Set([-1, -0.5, 0.5, 1]);
@@ -123,7 +128,21 @@ describe("技術", () => {
   // （例: Ruby on Rails と Laravel。technology-weights.md の 3.1）。
   it("同じ部門の中に、区別できない技術がない", () => {
     const keyOf = (w: object) => JSON.stringify(Object.entries(w).sort());
-    for (const group of [LANGUAGES, INFRA, AI_DATA, DATABASES, GAME_ENGINES, ALGORITHMS, MATH_TOPICS, SECURITY_TOPICS]) {
+    for (const group of [
+      LANGUAGES,
+      INFRA,
+      CLOUD_PLATFORMS,
+      AI_DATA,
+      DATABASES,
+      TESTING_TOOLS,
+      UI_DESIGN_TOOLS,
+      EMBEDDED_TOOLS,
+      GAME_ENGINES,
+      ALGORITHMS,
+      MATH_TOPICS,
+      SECURITY_TOPICS,
+      CS_BASICS_TOPICS,
+    ]) {
       const seen = new Map<string, string>();
       for (const t of group) {
         const key = keyOf(t.tagWeights);

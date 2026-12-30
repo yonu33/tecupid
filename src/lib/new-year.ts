@@ -132,12 +132,17 @@ export const DEPARTMENT_LUCKY_ACTIONS: Record<DepartmentId, string> = {
   language: "まずは Hello World と小さなツールを 1 つ書いてみよう",
   framework: "公式チュートリアルで最小のアプリを 1 つ動かしてみよう",
   infra: "ローカル環境で設定ファイルを 1 つ書いて動かしてみよう",
-  "ai-data": "小さなデータセットで 1 本グラフや推論を試してみよう",
+  cloud: "無料枠で小さなアプリを 1 つ本番公開してみよう",
+  "ai-data": "小さなデータセットやモデルで 1 本動かして試してみよう",
   database: "テーブルを作って検索クエリをいくつか叩いてみよう",
+  testing: "よく使う関数や画面に自動テストを 1 本書いてみよう",
+  "ui-design": "小さな画面コンポーネントを 1 つ丁寧に仕上げてみよう",
+  embedded: "まずは LED 点滅（L チカ）やセンサー値の取得から試してみよう",
   game: "まずは画面に 1 つ動かせるキャラを出してみよう",
   algorithm: "定番の問題を 1 問、手書きの図を描きながら解いてみよう",
   math: "身近なプログラムの裏にある数式を 1 つ追ってみよう",
   security: "公式ガイドや自分の演習環境で基本の仕組みを確かめてみよう",
+  "cs-basics": "ふだん使っているコマンドや通信の裏側を 1 つ調べてみよう",
 };
 
 export type OmikujiScope = "all" | DepartmentId;

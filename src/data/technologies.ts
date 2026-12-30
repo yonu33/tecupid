@@ -294,6 +294,126 @@ export const AI_DATA: Tool[] = [
     tagWeights: { "data-ai": 1, dataframe: 1 },
     resources: docs("https://pandas.pydata.org/docs/getting_started/index.html"),
   },
+  {
+    department: "ai-data", id: "ollama", name: "Ollama",
+    summary: "大規模言語モデル（LLM）を自分の PC で手軽に動かせるツール。生成 AI アプリの試作に便利。",
+    tagWeights: { "data-ai": 1, "llm-genai": 1, "high-level-api": 1 },
+    resources: docs("https://docs.ollama.com/"),
+  },
+  {
+    department: "ai-data", id: "huggingface", name: "Hugging Face",
+    summary: "公開されている AI モデルやデータセットを探し、Transformers などで動かせるプラットフォーム。",
+    tagWeights: { "data-ai": 1, "llm-genai": 1, "deep-learning": 1 },
+    resources: docs("https://huggingface.co/docs"),
+  },
+];
+
+export const CLOUD_PLATFORMS: Tool[] = [
+  {
+    department: "cloud", id: "aws", name: "AWS",
+    summary: "世界で最も広く使われている総合クラウド。サーバーからストレージ、AI まで幅広いサービスが揃う。",
+    tagWeights: { cloud: 1, "enterprise-cloud": 1, maturity: 1 },
+    resources: docs("https://docs.aws.amazon.com/ja_jp/"),
+  },
+  {
+    department: "cloud", id: "google-cloud", name: "Google Cloud",
+    summary: "Google が提供する総合クラウド。データ分析や AI、コンテナ運用のサービスに強みがある。",
+    tagWeights: { cloud: 1, "enterprise-cloud": 1, "data-ai": 0.5 },
+    resources: docs("https://cloud.google.com/docs?hl=ja"),
+  },
+  {
+    department: "cloud", id: "cloudflare", name: "Cloudflare",
+    summary: "世界中のエッジ拠点で高速にアプリやサイトを動かせるクラウド。Workers や Pages でサーバーレス開発ができる。",
+    tagWeights: { cloud: 1, "edge-serverless": 1 },
+    resources: docs("https://developers.cloudflare.com/"),
+  },
+  {
+    department: "cloud", id: "vercel", name: "Vercel",
+    summary: "Web フロントエンドやフルスタックアプリを Git 連携で即座に公開できるクラウドプラットフォーム。",
+    tagWeights: { cloud: 1, "frontend-hosting": 1, "edge-serverless": 0.5 },
+    resources: docs("https://vercel.com/docs"),
+  },
+];
+
+export const TESTING_TOOLS: Tool[] = [
+  {
+    department: "testing", id: "vitest", name: "Vitest",
+    summary: "高速に動く JavaScript / TypeScript 向けの単体テストフレームワーク。設定が少なく始めやすい。",
+    tagWeights: { testing: 1, "unit-test": 1, maturity: -0.5 },
+    resources: docs("https://vitest.dev/guide/"),
+  },
+  {
+    department: "testing", id: "playwright", name: "Playwright",
+    summary: "実際のブラウザを自動で操作して、Web アプリの動きをまるごと検証できる E2E テストツール。",
+    tagWeights: { testing: 1, "e2e-test": 1, maturity: -0.5 },
+    resources: docs("https://playwright.dev/docs/intro"),
+  },
+  {
+    department: "testing", id: "cypress", name: "Cypress",
+    summary: "ブラウザ上で動きを見ながら対話的にデバッグできる、Web アプリ向けの自動テストツール。",
+    tagWeights: { testing: 1, "e2e-test": 1, maturity: 0.5 },
+    resources: docs("https://docs.cypress.io/"),
+  },
+  {
+    department: "testing", id: "storybook", name: "Storybook",
+    summary: "UI の部品を 1 つずつ独立して表示・確認できるカタログツール。見た目や状態のテストにも使える。",
+    tagWeights: { testing: 1, "ui-catalog": 1, maturity: 1 },
+    resources: docs("https://storybook.js.org/docs"),
+  },
+];
+
+export const UI_DESIGN_TOOLS: Tool[] = [
+  {
+    department: "ui-design", id: "tailwind-css", name: "Tailwind CSS",
+    summary: "クラス名を組み合わせて素早くデザインを整えられる CSS フレームワーク。",
+    tagWeights: { "ui-design": 1, "css-styling": 1 },
+    resources: docs("https://tailwindcss.com/docs"),
+  },
+  {
+    department: "ui-design", id: "figma", name: "Figma",
+    summary: "ブラウザで共同編集できる UI デザインツール。画面の設計からプロトタイプ作りまで行える。",
+    tagWeights: { "ui-design": 1, "design-tool": 1 },
+    resources: docs("https://help.figma.com/hc/ja"),
+  },
+  {
+    department: "ui-design", id: "web-accessibility", name: "Web アクセシビリティ",
+    summary: "キーボード操作やスクリーンリーダーなど、誰もが使いやすい Web 画面を作るための設計と基準。",
+    tagWeights: { "ui-design": 1, accessibility: 1, maturity: 1 },
+    resources: [{ title: "W3C WAI 入門ガイド（日本語）", url: "https://www.w3.org/WAI/fundamentals/accessibility-intro/ja", official: true }],
+  },
+  {
+    department: "ui-design", id: "threejs", name: "Three.js",
+    summary: "ブラウザ上で 3D グラフィックスやインタラクティブな映像を描画できる JavaScript ライブラリ。",
+    tagWeights: { "ui-design": 1, "web-3d": 1 },
+    resources: docs("https://threejs.org/docs/"),
+  },
+];
+
+export const EMBEDDED_TOOLS: Tool[] = [
+  {
+    department: "embedded", id: "arduino", name: "Arduino",
+    summary: "LED やセンサーを手軽に制御できる電子工作の定番プラットフォーム。入門書や作例がとても豊富。",
+    tagWeights: { "embedded-iot": 1, microcontroller: 1, maturity: 1 },
+    resources: docs("https://docs.arduino.cc/"),
+  },
+  {
+    department: "embedded", id: "esp32", name: "ESP32",
+    summary: "Wi-Fi と Bluetooth を内蔵した小型マイコン。ネットにつながる IoT デバイスを手頃な価格で作れる。",
+    tagWeights: { "embedded-iot": 1, microcontroller: 1, maturity: -0.5 },
+    resources: docs("https://docs.espressif.com/projects/esp-idf/en/stable/esp32/"),
+  },
+  {
+    department: "embedded", id: "raspberry-pi", name: "Raspberry Pi",
+    summary: "Linux が動く名刺サイズの小型コンピュータ。電子工作から自宅サーバーまで幅広く遊べる。",
+    tagWeights: { "embedded-iot": 1, "linux-board": 1, maturity: 1 },
+    resources: docs("https://www.raspberrypi.com/documentation/"),
+  },
+  {
+    department: "embedded", id: "ros2", name: "ROS 2",
+    summary: "センサー処理や自動走行など、本格的なロボット開発のためのオープンソースフレームワーク。",
+    tagWeights: { "embedded-iot": 1, robotics: 1, "linux-board": 0.5 },
+    resources: docs("https://docs.ros.org/en/jazzy/"),
+  },
 ];
 
 // MySQL は、今のタグでは PostgreSQL と重みがまったく同じになり区別できないため、まだ載せていない
@@ -441,14 +561,46 @@ export const SECURITY_TOPICS: Tool[] = [
   },
 ];
 
+export const CS_BASICS_TOPICS: Tool[] = [
+  {
+    department: "cs-basics", id: "operating-systems", name: "オペレーティングシステム",
+    summary: "プロセス管理やメモリ、ファイルシステムなど、コンピュータ全体を制御する OS の仕組み。",
+    tagWeights: { "cs-basics": 1, "os-internals": 1, systems: 0.5 },
+    resources: [link("Operating Systems: Three Easy Pieces（英語）", "https://pages.cs.wisc.edu/~remzi/OSTEP/")],
+  },
+  {
+    department: "cs-basics", id: "computer-networks", name: "コンピュータネットワーク",
+    summary: "TCP/IP や HTTP、DNS など、コンピュータどうしがデータをやり取りする仕組み。",
+    tagWeights: { "cs-basics": 1, "computer-network": 1, infra: 0.5 },
+    resources: [link("MDN「Web の仕組み」", "https://developer.mozilla.org/ja/docs/Learn_web_development/Howto/Web_mechanics")],
+  },
+  {
+    department: "cs-basics", id: "compilers", name: "コンパイラ・言語処理系",
+    summary: "人間が書いたソースコードを解析し、機械語や別の形式に変換して動かす言語処理系の仕組み。",
+    tagWeights: { "cs-basics": 1, compiler: 1, algorithm: 0.5 },
+    resources: [link("Crafting Interpreters（英語）", "https://craftinginterpreters.com/")],
+  },
+  {
+    department: "cs-basics", id: "computer-architecture", name: "コンピュータアーキテクチャ",
+    summary: "論理回路から CPU、メモリ階層まで、ハードウェアが命令を実行する仕組み。",
+    tagWeights: { "cs-basics": 1, "computer-architecture": 1, systems: 1 },
+    resources: [link("Nand2Tetris（英語）", "https://www.nand2tetris.org/")],
+  },
+];
+
 export const TECHNOLOGIES: Technology[] = [
   ...LANGUAGES,
   ...FRAMEWORKS,
   ...INFRA,
+  ...CLOUD_PLATFORMS,
   ...AI_DATA,
   ...DATABASES,
+  ...TESTING_TOOLS,
+  ...UI_DESIGN_TOOLS,
+  ...EMBEDDED_TOOLS,
   ...GAME_ENGINES,
   ...ALGORITHMS,
   ...MATH_TOPICS,
   ...SECURITY_TOPICS,
+  ...CS_BASICS_TOPICS,
 ];
