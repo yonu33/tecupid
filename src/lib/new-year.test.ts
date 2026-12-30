@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { DEPARTMENT_IDS } from "../data/departments";
+import { TECHNOLOGIES } from "../data/technologies";
+import {
+  DEPARTMENT_LUCKY_ACTIONS,
+  FORTUNES,
+  drawOmikuji,
+  isNewYearEvent,
+  newYearEventYear,
+  omikujiSharePostText,
+  omikujiShareUrl,
+  pickFortune,
+} from "./new-year";
+
+describe("isNewYearEvent", () => {
+  it("JST 1/1 0:00 〜 1/7 23:59 のあいだだけ true", () => {
+    expect(isNewYearEvent(new Date("2026-12-31T23:59:59+09:00"))).toBe(false);
+    expect(isNewYearEvent(new Date("2027-01-01T00:00:00+09:00"))).toBe(true);
+    expect(isNewYearEvent(new Date("2027-01-04T12:00:00+09:00"))).toBe(true);
+    expect(isNewYearEvent(new Date("2027-01-07T23:59:59+09:00"))).toBe(true);
+    expect(isNewYearEvent(new Date("2027-01-08T00:00:00+09:00"))).toBe(false);
+  });
+
+  it("クエリパラメータで強制オン・オフできる", () => {
+    const offSeason = new Date("2026-12-31T12:00:00+09:00");
+    const inSeason = new Date("2027-01-02T12:00:00+09:00");
+    expect(isNewYearEvent(offSeason, "?event=newyear")).toBe(true);
+    expect(isNewYearEvent(offSeason, "?event=new-year")).toBe(true);
+    expect(isNewYearEvent(inSeason, "?event=off")).toBe(false);
+  });
+});
+
+describe("newYearEventYear", () => {
+  it("12 月のプレビュー時は翌年、それ以外は当年を返す", () => {
+    expect(newYearEventYear(new Date("2026-12-31T23:00:00+09:00"))).toBe(2027);
+    expect(newYearEventYear(new Date("2027-01-01T00:00:00+09:00"))).toBe(2027);
+  });
+});
+
+describe("おみくじの抽選", () => {
+  it("すべての部門にラッキーアクションが定義されている", () => {
+    for (const id of DEPARTMENT_IDS) {
+      expect(DEPARTMENT_LUCKY_ACTIONS[id]).toBeTruthy();
+    }
+  });
+
+  it("pickFortune は重みに応じてすべての運勢を返しうる", () => {
+    expect(pickFortune(() => 0).id).toBe(FORTUNES[0].id);
+    expect(pickFortune(() => 0.9999).id).toBe(FORTUNES[FORTUNES.length - 1].id);
+  });
+
+  it("drawOmikuji は直前の技術 ID を除外して抽選できる", () => {
+    const first = TECHNOLOGIES[0];
+    for (let i = 0; i < 20; i++) {
+      const res = drawOmikuji(TECHNOLOGIES, { excludeTechId: first.id, random: () => i / 20 });
+      expect(res.tech.id).not.toBe(first.id);
+      expect(res.luckyAction).toBe(DEPARTMENT_LUCKY_ACTIONS[res.tech.department]);
+    }
+  });
+});
+
+describe("おみくじのシェア", () => {
+  it("年・運勢・技術名と #tecupid を含む文章を作る", () => {
+    expect(omikujiSharePostText(2027, "大吉", "Rust")).toBe(
+      "2027年の技術おみくじは【大吉】！\n今年の推し技術は『Rust』でした！\n#tecupid",
+    );
+  });
+
+  it("シェア先 URL はトップページ", () => {
+    expect(omikujiShareUrl("https://tecupid.yonu.work/m/go/")).toBe("https://tecupid.yonu.work/");
+  });
+});

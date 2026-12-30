@@ -120,6 +120,7 @@ button:disabled {
 .panel,
 .term,
 .btn-primary,
+.btn-omikuji,
 .btn-key,
 .place,
 .stamp {
@@ -217,6 +218,7 @@ a.btn-primary {
 }
 
 .btn-primary:active,
+.btn-omikuji:active,
 .btn-key:active {
   transform: translate(var(--px), var(--px));
   --drop: transparent;
@@ -1099,7 +1101,225 @@ body[data-phase="swipe"] .site-footer {
   }
 }
 
+/* 正月イベント・新春おみくじ */
+.newyear-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 2px 12px;
+  border: 2px solid var(--amber);
+  color: var(--amber);
+  letter-spacing: 0.1em;
+}
+
+.mascot-newyear {
+  width: 260px;
+}
+
+.mascot-newyear .cupid {
+  left: 70px;
+}
+
+.mascot-newyear .kadomatsu {
+  position: absolute;
+  left: 16px;
+  bottom: 4px;
+}
+
+.mascot-newyear .kagamimochi {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+}
+
+.mascot-newyear .float-heart {
+  right: 26px;
+  top: 0;
+}
+
+.omikuji-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.btn-omikuji {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  padding: 12px 24px;
+  background: var(--surface);
+  color: var(--amber);
+  --frame: var(--amber);
+  --drop: #4a3510;
+  letter-spacing: 0.06em;
+}
+
+.btn-omikuji:hover {
+  background: var(--surface-hover);
+  filter: brightness(1.1);
+}
+
+.omikuji-cta-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.omikuji {
+  min-height: 100dvh;
+  justify-content: center;
+  text-align: center;
+}
+
+.omikuji-window {
+  width: calc(100% - 12px);
+  margin: 12px 0 24px;
+}
+
+.omikuji-window .term-body {
+  padding: 28px 24px 24px;
+}
+
+.omikuji-box-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 120px;
+  margin: 12px 0 16px;
+}
+
+.omikuji-box {
+  transform-origin: center bottom;
+  animation: omikuji-shake 0.32s steps(2, end) infinite;
+}
+
+.omikuji-sparkle-1 {
+  animation: blink 0.8s steps(1) infinite;
+}
+
+.omikuji-sparkle-2 {
+  animation: blink 0.8s steps(1) 0.4s infinite;
+}
+
+.omikuji-loading {
+  margin: 0;
+  color: var(--amber);
+}
+
+.omikuji-revealed {
+  animation: card-in 0.24s steps(3, end);
+}
+
+.omikuji-fortune {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+.fortune-daikichi {
+  color: var(--gold);
+  text-shadow: 0 0 12px rgb(255 211 92 / 0.45);
+}
+
+.fortune-chukichi {
+  color: var(--like);
+}
+
+.fortune-kichi {
+  color: var(--accent);
+}
+
+.fortune-shokichi {
+  color: var(--silver);
+}
+
+.fortune-suekichi {
+  color: var(--bronze);
+}
+
+.omikuji-dept {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 0 8px;
+  border: 2px solid var(--line);
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.omikuji-tech-name {
+  margin: 0 0 12px;
+  color: var(--window-text);
+  font-size: 36px;
+  line-height: 1.25;
+  text-shadow: 0 0 10px var(--glow);
+}
+
+.omikuji-tech-summary {
+  margin: 0 auto 16px;
+  max-width: 44ch;
+  color: var(--text);
+}
+
+.omikuji-message {
+  margin: 0 auto 12px;
+  max-width: 44ch;
+  color: var(--amber);
+}
+
+.omikuji-lucky {
+  margin: 0 auto 16px;
+  padding: 10px 14px;
+  max-width: 46ch;
+  background: var(--surface);
+  border-left: var(--px) solid var(--amber);
+  text-align: left;
+  color: var(--window-text);
+}
+
+.omikuji-lucky-label {
+  color: var(--amber);
+}
+
+.omikuji-resources {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 8px;
+}
+
+.omikuji-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
 /* 2 コマのアニメーション */
+@keyframes omikuji-shake {
+  0% {
+    transform: rotate(-10deg) translateY(0);
+  }
+
+  50% {
+    transform: rotate(10deg) translateY(calc(var(--px) * -2));
+  }
+
+  100% {
+    transform: rotate(-10deg) translateY(0);
+  }
+}
+
 @keyframes bob {
   50% {
     transform: translateY(calc(var(--px) * -1));
@@ -1150,6 +1370,10 @@ body[data-phase="swipe"] .site-footer {
   .float-heart,
   .sparkle-1,
   .sparkle-2,
+  .omikuji-box,
+  .omikuji-sparkle-1,
+  .omikuji-sparkle-2,
+  .omikuji-revealed,
   .caret,
   .cursor {
     animation: none;

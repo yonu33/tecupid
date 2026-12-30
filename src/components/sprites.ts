@@ -124,4 +124,103 @@ export const CARET: Sprite = {
   palette: { k: "currentColor" },
 };
 
-export const ALL_SPRITES = { HEART, SMALL_HEART, SMALL_HEART_EMPTY, CROSS, CUPID, SPARKLE, CARET };
+/** 鏡餅（14 × 14）。正月イベント用 */
+export const KAGAMIMOCHI: Sprite = {
+  rows: [
+    "......gg......",
+    ".....kkkk.....",
+    "....koOOok....",
+    "....kOOOok....",
+    "...kkwwwwkk...",
+    "..kwwwwwwwwk..",
+    "..kwwwwwwssk..",
+    ".kkwwwwwwwwkk.",
+    "kwwwwwwwwwwwwk",
+    "kwwwwwwwwwsssk",
+    ".krrwwwwwwrrk.",
+    ".kkkkkkkkkkkk.",
+    "..kbbbbbbbbk..",
+    "...kbbbbbbk...",
+  ],
+  palette: {
+    k: OUTLINE,
+    g: "#4ef08a",
+    o: "#ffa834",
+    O: "#e8781a",
+    w: "#ffffff",
+    s: "#d8e6dc",
+    r: "#ff4f7b",
+    b: "#c9965b",
+  },
+};
+
+/** 門松（12 × 14）。正月イベント用 */
+export const KADOMATSU: Sprite = {
+  rows: [
+    "....kkkk....",
+    "....kggk....",
+    ".kkkkggkkkk.",
+    ".kggkggkggk.",
+    ".kGGkggkGGk.",
+    ".kggkGGkggk.",
+    "kmmkggggkmmk",
+    "kmmkggggkmmk",
+    ".kmmmmmmmmk.",
+    ".kkkkkkkkkk.",
+    ".kbbbbbbbbk.",
+    ".kyyyyyyyyk.",
+    ".kbbbbbbbbk.",
+    "..kkkkkkkk..",
+  ],
+  palette: {
+    k: OUTLINE,
+    g: "#6ef08f",
+    G: "#38b862",
+    m: "#2a8a4b",
+    b: "#c9965b",
+    y: "#ffd35c",
+  },
+};
+
+/** おみくじ筒（12 × 16）。正月イベント用 */
+export const OMIKUJI_BOX: Sprite = {
+  rows: [
+    "....kkkk....",
+    "....krrk....",
+    "....kppk....",
+    "..kkkkkkkk..",
+    ".kbbbbbbbbk.",
+    ".kbbBBBBbbk.",
+    ".kbrrrrrrbk.",
+    ".kbrwwwwrbk.",
+    ".kbrwrrwrbk.",
+    ".kbrwwwwrbk.",
+    ".kbrrrrrrbk.",
+    ".kbbBBBBbbk.",
+    ".kbbbbbbbbk.",
+    ".kbbBBBBbbk.",
+    ".kbbbbbbbbk.",
+    "..kkkkkkkk..",
+  ],
+  palette: {
+    k: OUTLINE,
+    r: "#ff4f7b",
+    p: "#ffe4b5",
+    b: "#d49b5a",
+    B: "#a8743a",
+    w: "#ffffff",
+  },
+};
+
+export const ALL_SPRITES = {
+  HEART,
+  SMALL_HEART,
+  SMALL_HEART_EMPTY,
+  CROSS,
+  CUPID,
+  SPARKLE,
+  CARET,
+  KAGAMIMOCHI,
+  KADOMATSU,
+  OMIKUJI_BOX,
+};
