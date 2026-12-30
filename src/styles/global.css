@@ -1101,6 +1101,32 @@ body[data-phase="swipe"] .site-footer {
   }
 }
 
+.btn-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px 16px;
+  border: 2px solid var(--muted);
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.btn-skip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.card.leaving-skip {
+  opacity: 0;
+}
+
+.big-stamp.skip {
+  color: var(--muted);
+}
+
 /* 正月イベント・新春おみくじ */
 .newyear-banner {
   display: inline-flex;

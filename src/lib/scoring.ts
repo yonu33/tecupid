@@ -5,7 +5,7 @@ import { DEPARTMENTS, type Department } from "../data/departments";
 import { TAG_INFO, type Axis, type Tag, type TagWeights } from "../data/tags";
 import type { Framework, Language, Technology } from "../data/technologies";
 
-export type Answer = { cardId: string; liked: boolean };
+export type Answer = { cardId: string; liked: boolean; skipped?: boolean };
 
 export type Preference = Partial<Record<Tag, number>>;
 
@@ -95,6 +95,7 @@ export function buildPreference(
   const byId = new Map(cards.map((c) => [c.id, c]));
   const pref: Preference = {};
   for (const answer of answers) {
+    if (answer.skipped) continue;
     const card = byId.get(answer.cardId);
     if (!card) continue;
     const sign = answer.liked ? 1 : -nopeFactor;
@@ -229,7 +230,7 @@ export function departmentInterest(department: Department, pref: Preference): nu
 function likedCards(answers: Answer[], cards: FeatureCard[]): FeatureCard[] {
   const byId = new Map(cards.map((c) => [c.id, c]));
   return answers
-    .filter((a) => a.liked)
+    .filter((a) => a.liked && !a.skipped)
     .map((a) => byId.get(a.cardId))
     .filter((c): c is FeatureCard => c !== undefined);
 }

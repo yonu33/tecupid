@@ -37,6 +37,14 @@ describe("buildPreference", () => {
   it("存在しないカードの回答は無視する", () => {
     expect(buildPreference([{ cardId: "zzz", liked: true }], cards)).toEqual({});
   });
+
+  it("skipped の回答は選好ベクトルにも推薦理由にも影響しない", () => {
+    const answers = [{ cardId: "a", liked: false, skipped: true }, { cardId: "c", liked: true }];
+    expect(buildPreference(answers, cards)).toEqual({ "web-frontend": 1 });
+    const typed = lang("typed", { "static-typing": 1 });
+    const ranked = rank([typed], buildPreference(answers, cards), answers, cards);
+    expect(ranked[0].reasons).toEqual([]);
+  });
 });
 
 describe("cosine", () => {

@@ -4,7 +4,7 @@ import { CARDS, type FeatureCard } from "../data/cards";
 import { DEPARTMENTS } from "../data/departments";
 import { BETA } from "../config";
 import { TECHNOLOGIES, type Technology } from "../data/technologies";
-import { buildDeck, cardsForLevel, followUpCards } from "../lib/deck";
+import { buildDeck, cardsForLevel, followUpCards, optimizeNextCard } from "../lib/deck";
 import { recommend, type Answer, type Ranked } from "../lib/scoring";
 import {
   drawOmikuji,
@@ -53,6 +53,7 @@ const MAX_FEATURED = 3;
 const OMIKUJI_SHAKE_MS = 850;
 
 type Phase = "start" | "swipe" | "result" | "omikuji";
+type SwipeChoice = "like" | "nope" | "skip";
 
 /**
  * sharedIds: シェア用のページ（/m/...）で開いたときの、友だちの結果の技術の ID
@@ -95,27 +96,36 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
   };
 
   /** 答えたカードが画面の外へ飛んでいく演出のあいだは、その向き */
-  const [exiting, setExiting] = useState<"like" | "nope" | null>(null);
+  const [exiting, setExiting] = useState<SwipeChoice | null>(null);
 
   /** 回答を記録して、次のカードへ進む */
   const commit = useCallback(
-    (liked: boolean) => {
+    (choice: SwipeChoice) => {
       const card = deck[answers.length];
       if (!card) return;
-      const next = [...answers, { cardId: card.id, liked }];
+      const entry: Answer =
+        choice === "skip" ? { cardId: card.id, liked: false, skipped: true } : { cardId: card.id, liked: choice === "like" };
+      const next = [...answers, entry];
       setAnswers(next);
-      if (next.length < deck.length) return;
+      const available = cardsForLevel(CARDS, level);
+      if (next.length < deck.length) {
+        setDeck((cur) => optimizeNextCard(cur, next, available, TECHNOLOGIES, { level }));
+        return;
+      }
       // 最初の山札を答え終えたら、関心のある部門の専用カードを 1 回だけ追加する
-      const extra = deck.length === baseCount ? followUpCards(next, cardsForLevel(CARDS, level)) : [];
-      if (extra.length > 0) setDeck([...deck, ...extra]);
-      else setPhase("result");
+      const extra = deck.length === baseCount ? followUpCards(next, available) : [];
+      if (extra.length > 0) {
+        setDeck(optimizeNextCard([...deck, ...extra], next, available, TECHNOLOGIES, { level }));
+      } else {
+        setPhase("result");
+      }
     },
     [deck, answers, baseCount, level],
   );
 
   /** 答える。スワイプ、ボタン、キーのどれでも、カードが飛んでいく演出のあとで記録する */
   const answer = useCallback(
-    (liked: boolean) => {
+    (choice: SwipeChoice) => {
       if (exiting || !deck[answers.length]) return;
       try {
         navigator.vibrate?.(12);
@@ -123,13 +133,13 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
         // 振動に対応していない端末では何もしない
       }
       if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-        commit(liked);
+        commit(choice);
         return;
       }
-      setExiting(liked ? "like" : "nope");
+      setExiting(choice);
       window.setTimeout(() => {
         setExiting(null);
-        commit(liked);
+        commit(choice);
       }, EXIT_MS);
     },
     [exiting, deck, answers, commit],
@@ -147,8 +157,9 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const key = e.key.toLowerCase();
-      if (e.key === "ArrowRight" || key === "y") answer(true);
-      if (e.key === "ArrowLeft" || key === "n") answer(false);
+      if (e.key === "ArrowRight" || key === "y") answer("like");
+      if (e.key === "ArrowLeft" || key === "n") answer("nope");
+      if (e.key === "ArrowDown" || key === "s") answer("skip");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -201,21 +212,31 @@ export default function TecupidApp({ sharedIds, dataUpdated }: { sharedIds?: str
         {card ? `${answers.length + 1} 枚目。${card.text}` : ""}
       </p>
       {card && (
-        <SwipeCard key={card.id} card={card} exiting={exiting} hint={answers.length === 0} onSwipe={answer} />
+        <SwipeCard
+          key={card.id}
+          card={card}
+          exiting={exiting}
+          hint={answers.length === 0}
+          onSwipe={(liked) => answer(liked ? "like" : "nope")}
+        />
       )}
 
       <div className="actions">
-        <button className="btn-key nope" onClick={() => answer(false)} aria-keyshortcuts="n ArrowLeft">
+        <button className="btn-key nope" onClick={() => answer("nope")} aria-keyshortcuts="n ArrowLeft">
           <kbd className="keycap" aria-hidden="true">n</kbd>
           <PixelSprite sprite={CROSS} scale={2} />
           <span>興味なし</span>
         </button>
-        <button className="btn-key like" onClick={() => answer(true)} aria-keyshortcuts="y ArrowRight">
+        <button className="btn-key like" onClick={() => answer("like")} aria-keyshortcuts="y ArrowRight">
           <kbd className="keycap" aria-hidden="true">y</kbd>
           <PixelSprite sprite={HEART} scale={2} />
           <span>すき</span>
         </button>
       </div>
+      <button className="btn-skip" onClick={() => answer("skip")} aria-keyshortcuts="s ArrowDown">
+        <kbd className="keycap" aria-hidden="true">s</kbd>
+        <span>どちらでも・わからない</span>
+      </button>
       <p className="hint">カードを左右にスワイプしても答えられます</p>
 
       <div className="sub-actions">
@@ -372,7 +393,7 @@ function SwipeCard({
 }: {
   card: FeatureCard;
   /** 答えた直後、カードが飛んでいく向き */
-  exiting: "like" | "nope" | null;
+  exiting: SwipeChoice | null;
   /** 最初のカード。左右に揺らして、スワイプできることを見せる */
   hint: boolean;
   onSwipe: (liked: boolean) => void;
@@ -456,13 +477,17 @@ function SwipeCard({
   };
 
   const stamp = exiting ?? (dx > 40 ? "like" : dx < -40 ? "nope" : null);
-  const transform = exiting
-    ? `translateX(${exiting === "like" ? 120 : -120}vw) rotate(${exiting === "like" ? 24 : -24}deg)`
-    : `translateX(${dx}px) rotate(${dx / 20}deg)`;
+  const transform =
+    exiting === "skip"
+      ? "translateY(-36px) scale(0.95)"
+      : exiting
+        ? `translateX(${exiting === "like" ? 120 : -120}vw) rotate(${exiting === "like" ? 24 : -24}deg)`
+        : `translateX(${dx}px) rotate(${dx / 20}deg)`;
   const className = [
     "card",
     dragging && "dragging",
     exiting && "leaving",
+    exiting === "skip" && "leaving-skip",
     hint && !dragging && dx === 0 && !exiting && "wiggle",
   ]
     .filter(Boolean)
@@ -493,8 +518,8 @@ function SwipeCard({
       )}
       {exiting && (
         <div className={`big-stamp ${exiting}`} aria-hidden="true">
-          <PixelSprite sprite={exiting === "like" ? HEART : CROSS} scale={6} />
-          <span>{exiting === "like" ? "すき！" : "興味なし"}</span>
+          {exiting !== "skip" && <PixelSprite sprite={exiting === "like" ? HEART : CROSS} scale={6} />}
+          <span>{exiting === "like" ? "すき！" : exiting === "nope" ? "興味なし" : "どちらでも"}</span>
         </div>
       )}
       <p className="term-prompt" aria-hidden="true">
